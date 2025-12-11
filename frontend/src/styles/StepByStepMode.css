@@ -1,0 +1,160 @@
+.step-by-step-container {
+  margin-top: 2rem;
+}
+
+.start-step-mode-button {
+  width: 100%;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent) 100%);
+  color: var(--text);
+  border: none;
+  border-radius: 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 224, 102, 0.3);
+}
+
+.start-step-mode-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 224, 102, 0.4);
+}
+
+.step-by-step-container.active {
+  background: var(--surface);
+  border: 2px solid var(--primary-color);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.step-by-step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.step-by-step-header h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.exit-step-mode-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.exit-step-mode-button:hover {
+  background: var(--error);
+  border-color: var(--error);
+  color: white;
+  transform: rotate(90deg);
+}
+
+.step-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.step-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent) 100%);
+  transition: width 0.3s ease;
+  border-radius: 10px;
+}
+
+.step-counter {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.step-content {
+  background: var(--surface-alt);
+  border: 2px solid var(--border-light);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.step-number {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.step-instruction {
+  font-size: 1.3rem;
+  line-height: 1.8;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.step-navigation {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.step-nav-button {
+  flex: 1;
+  padding: 1rem 2rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.step-nav-button:hover:not(:disabled) {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.step-nav-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.step-nav-next {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent) 100%);
+  border: none;
+  color: var(--text);
+}
+
+.step-nav-next:hover:not(:disabled) {
+  box-shadow: 0 4px 15px rgba(255, 224, 102, 0.4);
+}
+

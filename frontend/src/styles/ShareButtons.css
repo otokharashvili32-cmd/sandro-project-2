@@ -1,0 +1,136 @@
+.share-buttons {
+  margin-top: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.share-toggle-button {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: var(--surface-alt);
+  border: none;
+  border-radius: 16px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.share-toggle-button:hover {
+  background: var(--primary-color);
+  color: var(--text);
+}
+
+.share-toggle-button .share-icon {
+  font-size: 1.2rem;
+}
+
+.share-arrow {
+  transition: transform 0.3s ease;
+  font-size: 0.8rem;
+}
+
+.share-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.share-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+  padding: 1.5rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+.share-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.share-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.share-button:active {
+  transform: translateY(0);
+}
+
+.share-icon {
+  font-size: 1.5rem;
+}
+
+.share-facebook:hover {
+  background: #1877F2;
+  border-color: #1877F2;
+  color: white;
+}
+
+.share-x:hover {
+  background: #000000;
+  border-color: #000000;
+  color: white;
+}
+
+.share-x .share-icon {
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+
+.share-whatsapp:hover {
+  background: #25D366;
+  border-color: #25D366;
+  color: white;
+}
+
+.share-copy:hover {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.share-native:hover {
+  background: var(--secondary-color);
+  border-color: var(--secondary-color);
+}
+
+@media (max-width: 768px) {
+  .share-buttons-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+

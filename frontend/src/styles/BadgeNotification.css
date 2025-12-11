@@ -1,0 +1,88 @@
+.badge-notifications {
+  position: fixed;
+  top: 100px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 350px;
+}
+
+.badge-notification {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent) 100%);
+  border: 2px solid var(--primary-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  animation: slideInRight 0.5s ease-out forwards;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(400px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.badge-notification-content {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.badge-notification-icon {
+  font-size: 3rem;
+  flex-shrink: 0;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.badge-notification-text {
+  flex: 1;
+}
+
+.badge-notification-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.25rem;
+  opacity: 0.9;
+}
+
+.badge-notification-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.badge-notification-description {
+  font-size: 0.95rem;
+  color: var(--text);
+  opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+  .badge-notifications {
+    top: 80px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+}
+

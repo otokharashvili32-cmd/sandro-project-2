@@ -1,0 +1,219 @@
+.shopping-list-page {
+  padding: 2rem 0;
+  min-height: calc(100vh - 200px);
+}
+
+.shopping-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.shopping-list-header h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--text);
+  background: linear-gradient(135deg, var(--text) 0%, var(--text-light) 20%, var(--primary-color) 50%, var(--accent) 80%, var(--text) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+}
+
+.shopping-list-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.clear-all-button,
+.print-button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.clear-all-button {
+  background: linear-gradient(135deg, var(--error) 0%, var(--accent) 100%);
+  color: white;
+}
+
+.print-button {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent) 100%);
+  color: var(--text);
+}
+
+.clear-all-button:hover,
+.print-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.empty-shopping-list {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: 20px;
+}
+
+.empty-icon {
+  font-size: 5rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-shopping-list p {
+  font-size: 1.2rem;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+.empty-subtext {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.shopping-list-content {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.shopping-list-stats {
+  text-align: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-light);
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.shopping-list-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.shopping-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-light);
+  transition: all 0.3s ease;
+}
+
+.shopping-item:last-child {
+  border-bottom: none;
+}
+
+.shopping-item:hover {
+  background: var(--surface-alt);
+  border-radius: 8px;
+}
+
+.shopping-item.checked {
+  opacity: 0.6;
+}
+
+.shopping-item.checked .shopping-item-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.shopping-item-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  cursor: pointer;
+}
+
+.shopping-item-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.shopping-item-text {
+  font-size: 1.1rem;
+  color: var(--text);
+  flex: 1;
+}
+
+.remove-item-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.remove-item-button:hover {
+  background: var(--error);
+  border-color: var(--error);
+  color: white;
+  transform: rotate(90deg);
+}
+
+/* Print styles */
+@media print {
+  .shopping-list-header,
+  .shopping-list-actions,
+  .remove-item-button {
+    display: none;
+  }
+
+  .shopping-list-content {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .shopping-item {
+    page-break-inside: avoid;
+  }
+
+  .shopping-item.checked {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 768px) {
+  .shopping-list-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shopping-list-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .clear-all-button,
+  .print-button {
+    width: 100%;
+  }
+}
+

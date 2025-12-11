@@ -1,0 +1,62 @@
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.star-rating-interactive {
+  cursor: pointer;
+}
+
+.star-rating-readonly {
+  cursor: default;
+}
+
+.star {
+  font-size: 1.2rem;
+  transition: all 0.2s ease;
+  filter: grayscale(1) opacity(0.3);
+  display: inline-block;
+}
+
+.star-rating-small .star {
+  font-size: 0.9rem;
+}
+
+.star-rating-medium .star {
+  font-size: 1.2rem;
+}
+
+.star-rating-large .star {
+  font-size: 1.5rem;
+}
+
+.star.filled {
+  filter: grayscale(0) opacity(1);
+  transform: scale(1.1);
+}
+
+.star-rating-interactive .star:hover {
+  transform: scale(1.2);
+  filter: grayscale(0) opacity(1);
+}
+
+.star-rating-interactive .star:active {
+  transform: scale(1);
+}
+
+.rating-text {
+  margin-left: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.star-rating-small .rating-text {
+  font-size: 0.75rem;
+}
+
+.star-rating-large .rating-text {
+  font-size: 1rem;
+}
+

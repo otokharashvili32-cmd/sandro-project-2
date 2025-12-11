@@ -1,0 +1,34 @@
+.search-page {
+  padding: 2rem 0;
+  min-height: calc(100vh - 200px);
+}
+
+.search-page h1 {
+  margin-bottom: 2rem;
+  color: var(--text);
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--text) 0%, var(--text-light) 20%, var(--primary-color) 50%, var(--accent) 80%, var(--text) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 40px rgba(241, 250, 238, 0.3);
+  letter-spacing: -1px;
+}
+
+@media (max-width: 768px) {
+  .search-page h1 {
+    font-size: 2.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-page {
+    padding: 1rem 0;
+  }
+
+  .search-page h1 {
+    font-size: 1.875rem;
+  }
+}
+
