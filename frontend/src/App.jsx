@@ -18,6 +18,7 @@ import ThemeToggle from './components/ThemeToggle'
 import BadgeNotification from './components/BadgeNotification'
 import Challenges from './pages/Challenges'
 import CommunityFeed from './pages/CommunityFeed'
+import AdminPanel from './pages/AdminPanel'
 import './App.css'
 
 // Create Theme Context
@@ -46,6 +47,7 @@ function App() {
   // Check if user is logged in
   const isLoggedIn = !!localStorage.getItem('token')
   const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null
+  const isAdmin = user?.role === 'admin'
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -85,7 +87,12 @@ function App() {
               )}
             </div>
             {isLoggedIn && (
-              <Link to="/profile" className="nav-link nav-link-right">👤 Profile</Link>
+              <>
+                {isAdmin && (
+                  <Link to="/admin" className="nav-link nav-link-admin">🔐 Admin</Link>
+                )}
+                <Link to="/profile" className="nav-link nav-link-right">👤 Profile</Link>
+              </>
             )}
           </div>
         </nav>
@@ -109,6 +116,7 @@ function App() {
           <Route path="/meal-planner" element={<MealPlanner />} />
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/admin" element={<AdminPanel />} />
         </Routes>
       </main>
       </div>

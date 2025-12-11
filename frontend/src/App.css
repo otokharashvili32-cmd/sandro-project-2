@@ -220,6 +220,25 @@ body::before {
   z-index: 101;
 }
 
+.nav-link-admin {
+  position: absolute;
+  right: 8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 101;
+  background: linear-gradient(135deg, var(--accent) 0%, #ff5252 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.nav-link-admin:hover {
+  background: linear-gradient(135deg, #ff5252 0%, var(--accent) 100%);
+  transform: translateY(-52%);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
 .nav-button {
   padding: 0.5rem 1.25rem;
   border-radius: 8px;

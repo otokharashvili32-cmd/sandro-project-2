@@ -59,11 +59,25 @@ async function initDatabase() {
         email VARCHAR(255) UNIQUE NOT NULL,
         username VARCHAR(255) UNIQUE NOT NULL,
         password VARCHAR(255) NOT NULL,
+        role VARCHAR(50) DEFAULT 'user',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
     
     console.log('✅ Users table ready');
+    
+    // Add role column if it doesn't exist (for existing databases)
+    try {
+      await pool.query(`
+        ALTER TABLE users 
+        ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'user'
+      `);
+    } catch (error) {
+      // Column might already exist, ignore error
+      if (!error.message.includes('duplicate column')) {
+        console.warn('Warning adding role column:', error.message);
+      }
+    }
 
     // Create favorites table
     await pool.query(`
@@ -98,16 +112,21 @@ async function initDatabase() {
       );
     }
     
-    // Add user's account if it doesn't exist
+    // Add user's account if it doesn't exist (set as admin)
     const userCheck = await pool.query('SELECT * FROM users WHERE email = $1', ['xarashvilisandro@gmail.com']);
     if (userCheck.rows.length === 0) {
       await pool.query(
-        'INSERT INTO users (email, username, password) VALUES ($1, $2, $3)',
-        ['xarashvilisandro@gmail.com', 'sandro', 'password123']
+        'INSERT INTO users (email, username, password, role) VALUES ($1, $2, $3, $4)',
+        ['xarashvilisandro@gmail.com', 'sandro', 'password123', 'admin']
       );
-      console.log('✅ User account xarashvilisandro@gmail.com created');
+      console.log('✅ Admin account xarashvilisandro@gmail.com created');
     } else {
-      console.log('✅ User account xarashvilisandro@gmail.com already exists');
+      // Update existing user to admin and reset password to ensure it's correct
+      await pool.query(
+        'UPDATE users SET role = $1, password = $2 WHERE email = $3',
+        ['admin', 'password123', 'xarashvilisandro@gmail.com']
+      );
+      console.log('✅ User account xarashvilisandro@gmail.com set as admin with password reset');
     }
     
     if (parseInt(checkUsers.rows[0].count) === 0) {
@@ -770,6 +789,7 @@ app.post('/api/auth/login', async (req, res) => {
         id: user.id,
         email: user.email,
         username: user.username,
+        role: user.role || 'user',
         createdAt: user.created_at
       },
       token: `token-${user.id}-${Date.now()}`
@@ -794,7 +814,7 @@ app.get('/api/auth/me', async (req, res) => {
     // Simple token extraction (in production, use JWT!)
     const userId = parseInt(token.split('-')[1]);
     const result = await pool.query(
-      'SELECT id, email, username, created_at FROM users WHERE id = $1',
+      'SELECT id, email, username, role, created_at FROM users WHERE id = $1',
       [userId]
     );
 
@@ -809,6 +829,7 @@ app.get('/api/auth/me', async (req, res) => {
         id: user.id,
         email: user.email,
         username: user.username,
+        role: (user.role || 'user'),
         createdAt: user.created_at
       }
     });
@@ -920,6 +941,115 @@ app.get('/api/favorites/:userId', async (req, res) => {
   } catch (error) {
     console.error('Get favorites error:', error);
     res.status(500).json({ success: false, error: 'Failed to get favorites' });
+  }
+});
+
+// Admin check endpoint
+app.get('/api/admin/check', async (req, res) => {
+  try {
+    const token = req.headers.authorization;
+    if (!token) {
+      return res.json({ isAdmin: false });
+    }
+
+    const userId = parseInt(token.split('-')[1]);
+    const result = await pool.query(
+      'SELECT role FROM users WHERE id = $1',
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.json({ isAdmin: false });
+    }
+
+    const role = result.rows[0].role || 'user';
+    const isAdmin = role === 'admin';
+    res.json({ isAdmin });
+  } catch (error) {
+    console.error('Admin check error:', error);
+    res.status(500).json({ error: 'Admin check failed', details: error.message });
+  }
+});
+
+// Get all hardcoded recipes (for admin panel)
+app.get('/api/admin/recipes', async (req, res) => {
+  try {
+    const token = req.headers.authorization;
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const userId = parseInt(token.split('-')[1]);
+    const result = await pool.query(
+      'SELECT role FROM users WHERE id = $1',
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(403).json({ error: 'User not found' });
+    }
+    
+    const role = result.rows[0].role || 'user';
+    if (role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+
+    // Return only hardcoded recipes (not community recipes)
+    res.json({ recipes });
+  } catch (error) {
+    console.error('Get admin recipes error:', error);
+    res.status(500).json({ error: 'Failed to get recipes' });
+  }
+});
+
+// Update recipe image (admin only, hardcoded recipes only)
+app.put('/api/admin/recipes/:id/image', async (req, res) => {
+  try {
+    const token = req.headers.authorization;
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const userId = parseInt(token.split('-')[1]);
+    const userResult = await pool.query(
+      'SELECT role FROM users WHERE id = $1',
+      [userId]
+    );
+
+    if (userResult.rows.length === 0 || userResult.rows[0].role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+
+    const recipeId = parseInt(req.params.id);
+    const { imageUrl } = req.body;
+
+    if (!imageUrl) {
+      return res.status(400).json({ error: 'Image URL is required' });
+    }
+
+    // Check if recipe exists in hardcoded recipes (not community)
+    const recipeIndex = recipes.findIndex(r => r.id === recipeId);
+    if (recipeIndex === -1) {
+      return res.status(404).json({ error: 'Recipe not found or cannot be modified (only hardcoded recipes can be updated)' });
+    }
+
+    // Check if recipe is in community recipes (user-submitted)
+    const isCommunityRecipe = communityRecipes.some(r => r.id === recipeId);
+    if (isCommunityRecipe) {
+      return res.status(403).json({ error: 'Cannot modify user-submitted recipes' });
+    }
+
+    // Update the recipe image
+    recipes[recipeIndex].image = imageUrl;
+
+    res.json({
+      success: true,
+      message: 'Recipe image updated successfully',
+      recipe: recipes[recipeIndex]
+    });
+  } catch (error) {
+    console.error('Update recipe image error:', error);
+    res.status(500).json({ error: 'Failed to update recipe image' });
   }
 });
 
