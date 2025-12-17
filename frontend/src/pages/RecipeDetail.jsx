@@ -35,6 +35,21 @@ function RecipeDetail() {
   const [averageRating, setAverageRating] = useState(null)
   const [checkedIngredients, setCheckedIngredients] = useState([])
   const [recommendations, setRecommendations] = useState([])
+  
+  // Get current user from localStorage - computed on each render to ensure it's up to date
+  const getUser = () => {
+    const userData = localStorage.getItem('user')
+    return userData ? JSON.parse(userData) : null
+  }
+  
+  // Compute canEdit based on current recipe and user
+  const canEdit = () => {
+    const user = getUser()
+    if (!user) return false
+    if (user.role === 'admin') return true
+    if (!recipe) return false
+    return recipe.authorId === user.id
+  }
 
   useEffect(() => {
     fetchRecipe()
@@ -197,9 +212,8 @@ function RecipeDetail() {
   const toggleFavorite = async () => {
     try {
       const token = localStorage.getItem('token')
-      const user = JSON.parse(localStorage.getItem('user'))
       
-      if (!token || !user) {
+      if (!token) {
         alert('Please log in to favorite recipes.')
         navigate('/login')
         return
@@ -213,7 +227,7 @@ function RecipeDetail() {
           'Content-Type': 'application/json',
           'Authorization': token
         },
-        body: JSON.stringify({ userId: user.id, recipeId })
+        body: JSON.stringify({ recipeId })
       })
 
       if (response.ok) {
@@ -300,19 +314,23 @@ function RecipeDetail() {
             >
               {isFavorite ? '❤️ Remove from Favorites' : '🤍 Add to Favorites'}
             </button>
-            <button 
-              onClick={handleEdit} 
-              className="action-button edit-button"
-            >
-              ✏️ Edit Recipe
-            </button>
-            <button 
-              onClick={handleDeleteClick} 
-              className="action-button delete-button"
-              disabled={deleting}
-            >
-              {deleting ? '⏳ Deleting...' : '🗑️ Delete Recipe'}
-            </button>
+            {canEdit() && (
+              <button 
+                onClick={handleEdit} 
+                className="action-button edit-button"
+              >
+                ✏️ Edit Recipe
+              </button>
+            )}
+            {canEdit() && (
+              <button 
+                onClick={handleDeleteClick} 
+                className="action-button delete-button"
+                disabled={deleting}
+              >
+                {deleting ? '⏳ Deleting...' : '🗑️ Delete Recipe'}
+              </button>
+            )}
           </div>
         </div>
       </div>

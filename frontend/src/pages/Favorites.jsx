@@ -79,11 +79,14 @@ function Favorites() {
       const token = localStorage.getItem('token')
       if (!token) return
 
-      const response = await fetch(`/api/favorites/${recipeId}`, {
-        method: 'DELETE',
+      // Use toggle endpoint to remove favorite
+      const response = await fetch('/api/favorites/toggle', {
+        method: 'POST',
         headers: {
+          'Content-Type': 'application/json',
           'Authorization': token
-        }
+        },
+        body: JSON.stringify({ recipeId })
       })
 
       if (response.ok) {

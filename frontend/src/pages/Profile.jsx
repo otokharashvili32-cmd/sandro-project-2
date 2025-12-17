@@ -54,7 +54,7 @@ function Profile() {
           })
           if (favResponse.ok) {
             const favoriteIds = await favResponse.json()
-            if (favoriteIds.length > 0) {
+            if (favoriteIds && favoriteIds.length > 0) {
               const favoritePromises = favoriteIds.map(async (id) => {
                 try {
                   const res = await fetch(`/api/recipes/${id}`)
@@ -68,11 +68,19 @@ function Profile() {
               })
               const favorites = await Promise.all(favoritePromises)
               setFavoriteRecipes(favorites.filter(r => r !== null))
+            } else {
+              // Ensure empty array is set if no favorites
+              setFavoriteRecipes([])
             }
+          } else {
+            setFavoriteRecipes([])
           }
         } catch (error) {
           console.error('Error loading favorites:', error)
+          setFavoriteRecipes([])
         }
+      } else {
+        setFavoriteRecipes([])
       }
     } catch (error) {
       console.error('Error loading profile:', error)
@@ -283,7 +291,17 @@ function Profile() {
                         <div className="recipe-meta">
                           <span>⏱️ {recipe.prepTime + recipe.cookTime} min</span>
                           <span>👥 {recipe.servings} servings</span>
-                          <span>📁 {recipe.category}</span>
+                          <span 
+                            className="category-tag"
+                            style={{
+                              backgroundColor: getCategoryBgColor(recipe.category),
+                              borderColor: getCategoryBorderColor(recipe.category),
+                              color: getCategoryColor(recipe.category)
+                            }}
+                          >
+                            📁 {recipe.category}
+                          </span>
+                          <span title={recipe.difficulty}>{getDifficultyIcon(recipe.difficulty)} {recipe.difficulty}</span>
                         </div>
                         {getAverageRating(recipe.id) && (
                           <div className="recipe-card-rating">

@@ -511,55 +511,92 @@ app.get('/api/recipes/:id', (req, res) => {
 });
 
 // Update existing recipe
-app.put('/api/recipes/:id', (req, res) => {
+app.put('/api/recipes/:id', async (req, res) => {
   const recipeId = parseInt(req.params.id);
   const { title, description, ingredients, instructions, prepTime, cookTime, servings, difficulty, category, image } = req.body;
 
-  // Find recipe
-  const recipeIndex = recipes.findIndex(r => r.id === recipeId);
-  if (recipeIndex === -1) {
-    return res.status(404).json({ error: 'Recipe not found' });
+  // Check authentication
+  const token = req.headers.authorization;
+  if (!token) {
+    return res.status(401).json({ success: false, error: 'Authentication required' });
   }
 
-  // Validation - check required fields
-  if (!title || !description || !ingredients || !instructions || !prepTime || !cookTime || !servings || !difficulty || !category) {
-    return res.status(400).json({ 
-      error: 'Missing required fields',
-      required: ['title', 'description', 'ingredients', 'instructions', 'prepTime', 'cookTime', 'servings', 'difficulty', 'category']
+  try {
+    // Get user ID from token
+    const userId = parseInt(token.split('-')[1]);
+    
+    // Get user role from database
+    const userResult = await pool.query(
+      'SELECT id, role FROM users WHERE id = $1',
+      [userId]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(401).json({ success: false, error: 'Invalid token' });
+    }
+
+    const user = userResult.rows[0];
+    const isAdmin = user.role === 'admin';
+
+    // Find recipe
+    const recipeIndex = recipes.findIndex(r => r.id === recipeId);
+    if (recipeIndex === -1) {
+      return res.status(404).json({ error: 'Recipe not found' });
+    }
+
+    const recipe = recipes[recipeIndex];
+
+    // Check if user is the owner or admin
+    if (recipe.authorId !== userId && !isAdmin) {
+      return res.status(403).json({ 
+        success: false,
+        error: 'You can only edit recipes you created' 
+      });
+    }
+
+    // Validation - check required fields
+    if (!title || !description || !ingredients || !instructions || !prepTime || !cookTime || !servings || !difficulty || !category) {
+      return res.status(400).json({ 
+        error: 'Missing required fields',
+        required: ['title', 'description', 'ingredients', 'instructions', 'prepTime', 'cookTime', 'servings', 'difficulty', 'category']
+      });
+    }
+
+    // Validate that ingredients and instructions are arrays
+    if (!Array.isArray(ingredients) || !Array.isArray(instructions)) {
+      return res.status(400).json({ 
+        error: 'Ingredients and instructions must be arrays'
+      });
+    }
+
+    // Update recipe (preserve ID and createdAt, update updatedAt)
+    const updatedRecipe = {
+      ...recipes[recipeIndex],
+      title: title.trim(),
+      description: description.trim(),
+      ingredients: ingredients.map(ing => ing.trim()).filter(ing => ing !== ''),
+      instructions: instructions.map(inst => inst.trim()).filter(inst => inst !== ''),
+      prepTime: parseInt(prepTime),
+      cookTime: parseInt(cookTime),
+      servings: parseInt(servings),
+      difficulty: difficulty.trim(),
+      category: category.trim(),
+      image: image || '',
+      updatedAt: new Date().toISOString()
+    };
+
+    recipes[recipeIndex] = updatedRecipe;
+
+    // Return updated recipe
+    res.json({
+      success: true,
+      message: 'Recipe updated successfully',
+      recipe: updatedRecipe
     });
+  } catch (error) {
+    console.error('Update recipe error:', error);
+    res.status(500).json({ success: false, error: 'Failed to update recipe' });
   }
-
-  // Validate that ingredients and instructions are arrays
-  if (!Array.isArray(ingredients) || !Array.isArray(instructions)) {
-    return res.status(400).json({ 
-      error: 'Ingredients and instructions must be arrays'
-    });
-  }
-
-  // Update recipe (preserve ID and createdAt, update updatedAt)
-  const updatedRecipe = {
-    ...recipes[recipeIndex],
-    title: title.trim(),
-    description: description.trim(),
-    ingredients: ingredients.map(ing => ing.trim()).filter(ing => ing !== ''),
-    instructions: instructions.map(inst => inst.trim()).filter(inst => inst !== ''),
-    prepTime: parseInt(prepTime),
-    cookTime: parseInt(cookTime),
-    servings: parseInt(servings),
-    difficulty: difficulty.trim(),
-    category: category.trim(),
-    image: image || '',
-    updatedAt: new Date().toISOString()
-  };
-
-  recipes[recipeIndex] = updatedRecipe;
-
-  // Return updated recipe
-  res.json({
-    success: true,
-    message: 'Recipe updated successfully',
-    recipe: updatedRecipe
-  });
 });
 
 // Delete recipe
@@ -902,6 +939,30 @@ app.get('/api/favorites/check/:recipeId', async (req, res) => {
   } catch (error) {
     console.error('Check favorite error:', error);
     res.json({ favorited: false });
+  }
+});
+
+// Get favorites for current user (from token)
+app.get('/api/favorites', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      return res.status(401).json({ success: false, error: 'No token provided' });
+    }
+
+    const token = authHeader;
+    const userId = parseInt(token.split('-')[1]);
+
+    const result = await pool.query(
+      'SELECT recipe_id FROM favorites WHERE user_id = $1 ORDER BY created_at DESC',
+      [userId]
+    );
+
+    const favoriteIds = result.rows.map(row => row.recipe_id);
+    res.json(favoriteIds);
+  } catch (error) {
+    console.error('Get favorites error:', error);
+    res.status(500).json({ success: false, error: 'Failed to get favorites' });
   }
 });
 

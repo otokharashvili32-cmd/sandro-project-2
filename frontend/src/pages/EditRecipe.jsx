@@ -237,10 +237,19 @@ function EditRecipe() {
     }
 
     try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setMessage('Error: You must be logged in to edit recipes')
+        setMessageType('error')
+        setLoading(false)
+        return
+      }
+
       const response = await fetch(`/api/recipes/${id}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': token
         },
         body: JSON.stringify(recipeData)
       })
